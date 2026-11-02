@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+<title>AXION | AI Personal Assistant</title>
+<link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+<link rel="stylesheet" href="style.css">
+
+
+</head>
+
+<body>
+
+    <!-- AXION Loading Screen -->
+<div id="loading-screen">
+    <div class="loading-content">
+
+        <img
+            src="assets/axion-logo.png"
+            alt="AXION Logo"
+            class="loading-logo"
+        >
+
+        <p class="loading-tagline">
+            Intelligence. Beyond Boundaries.
+        </p>
+
+        <div class="loading-bar">
+            <div class="loading-progress"></div>
+        </div>
+
+        <span class="loading-text">INITIALIZING AXION...</span>
+
+    </div>
+</div>
+
+
+<div class="app-container">
+    <div id="mobile-sidebar-overlay" class="mobile-sidebar-overlay"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">
+    <img
+        src="assets/axion-logo.png"
+        alt="AXION - Intelligence Beyond Boundaries"
+        class="axion-logo"
+    >
+</div>
+
+        <div class="sidebar-actions">
+
+            <button class="new-chat-btn" id="new-chat">
+                + New Chat
+            </button>
+
+            <button class="search-toggle-btn" id="search-toggle" title="Search conversations">
+                🔍
+            </button>
+
+        </div>
+
+        <div class="chat-search-container" id="chat-search-container">
+
+            <input
+                type="text"
+                id="chat-search-input"
+                placeholder="Search conversations..."
+                autocomplete="off"
+            >
+
+        </div>
+
+        <div class="sidebar-section">
+            <p class="section-title">WORKSPACE</p>
+
+            <div class="sidebar-item">
+                💬 Chat
+            </div>
+
+            <div class="sidebar-item">
+                📋 Tasks
+            </div>
+
+            <div class="sidebar-item" id="memory-btn">
+                🧠 Memory
+            </div>
+
+            <div class="sidebar-item" id="profile-btn">
+                👤 My Profile
+            </div>
+
+            <div class="sidebar-item" id="settings-btn">
+                ⚙️ Settings
+            </div>
+        </div>
+
+        <!-- CONVERSATION HISTORY -->
+
+        <div class="history-section">
+
+            <p class="section-title">RECENT CHATS</p>
+
+            <div id="conversation-list">
+                <p class="empty-history">No conversations yet</p>
+            </div>
+
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="user-profile">
+                <div class="avatar">L</div>
+
+                <div>
+                    <h4>My Workspace</h4>
+                    <p>AXION Personal Assistant</p>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button id="mobile-menu-btn" class="mobile-menu-btn">
+                    ☰
+                </button>
+
+                <div>
+                    <h3>AXION AI Assistant</h3>
+                    <p><span class="status-dot"></span> Online</p>
+                </div>
+
+            </div>
+
+            <div class="chat-menu-container">
+
+                <button class="menu-btn" id="chat-menu-btn">⋮</button>
+
+                <div class="chat-dropdown" id="chat-dropdown">
+
+                    <button id="copy-chat">📋 Copy conversation</button>
+
+                    <button id="export-chat">📥 Export conversation</button>
+
+                    <button id="clear-chat">🗑️ Clear conversation</button>
+
+                    <div class="menu-divider"></div>
+
+                    <button id="about-void">ℹ️ About AXION</button>
+
+                </div>
+
+            </div>
+        </header>
+
+        <!-- Messages -->
+        <section class="chat-area" id="chat-area">
+
+            <div class="welcome-screen" id="welcome-screen">
+
+                <div class="welcome-icon">✦</div>
+
+                <h1 id="welcome-title">Welcome to AXION.</h1>
+
+                <p class="welcome-subtitle" id="welcome-subtitle">
+                    Intelligence. Beyond Boundaries.
+                    Your personal AI assistant to think, create, learn and get things done.
+                </p>
+
+                <div class="welcome-info">
+
+                    <div class="welcome-info-card">
+                        <span>💬</span>
+                        <h3>Conversations</h3>
+                        <p>Ask questions and explore ideas.</p>
+                    </div>
+
+                    <div class="welcome-info-card">
+                        <span>🧠</span>
+                        <h3>Personal Memory</h3>
+                        <p>Save information for future reference.</p>
+                    </div>
+
+                    <div class="welcome-info-card">
+                        <span>⚡</span>
+                        <h3>Productivity</h3>
+                        <p>Organise your thoughts and plans.</p>
+                    </div>
+
+                </div>
+
+                <h3 class="suggestion-heading">What would you like to do?</h3>
+
+                <div class="suggestions">
+
+                    <button class="suggestion">
+                        📚 Help me study
+                    </button>
+
+                    <button class="suggestion">
+                        💡 Generate ideas
+                    </button>
+
+                    <button class="suggestion">
+                        📝 Plan my day
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Message Input -->
+        <footer class="input-container">
+
+            <div class="input-box">
+
+                <textarea
+                    id="message-input"
+                    placeholder="Ask AXION anything..."
+                    rows="1"
+                ></textarea>
+
+                <button id="send-btn" title="Send message">
+                    ↑
+                </button>
+
+            </div>
+
+            <p class="disclaimer">
+                AXION can make mistakes. Verify important information.
+            </p>
+
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- SETTINGS MODAL -->
+
+<div class="settings-overlay" id="settings-overlay">
+
+    <div class="settings-modal">
+
+        <div class="settings-header">
+            <div>
+                <h2>Settings</h2>
+                <p>Personalise your AXION experience.</p>
+            </div>
+
+            <button id="close-settings">&times;</button>
+        </div>
+
+        <div class="settings-body">
+
+            <div class="setting-group">
+                <label for="workspace-name">Workspace name</label>
+
+                <input
+                    type="text"
+                    id="workspace-name"
+                    placeholder="My Workspace"
+                >
+            </div>
+
+            <div class="setting-group">
+                <label>Accent colour</label>
+
+                <div class="color-options">
+
+                    <button class="color-option green"
+                        data-color="green"></button>
+
+                    <button class="color-option purple"
+                        data-color="purple"></button>
+
+                    <button class="color-option cyan"
+                        data-color="cyan"></button>
+
+                    <button class="color-option orange"
+                        data-color="orange"></button>
+
+                </div>
+            </div>
+
+            <div class="setting-toggle">
+                <div>
+                    <h4>Enter to send</h4>
+                    <p>Send messages using the Enter key.</p>
+                </div>
+
+                <input type="checkbox" id="enter-to-send" checked>
+            </div>
+
+            <div class="setting-toggle">
+                <div>
+                    <h4>Compact mode</h4>
+                    <p>Reduce spacing between chat messages.</p>
+                </div>
+
+                <input type="checkbox" id="compact-mode">
+            </div>
+
+        </div>
+
+        <div class="settings-footer">
+            <button id="save-settings">Save Changes</button>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- MEMORY MODAL -->
+
+<div class="settings-overlay" id="memory-overlay">
+
+    <div class="settings-modal">
+
+        <div class="settings-header">
+            <div>
+                <h2>AXION Memory 🧠</h2>
+                <p>Information you want AXION to remember.</p>
+            </div>
+
+            <button id="close-memory">&times;</button>
+        </div>
+
+        <div class="settings-body">
+
+            <div class="setting-group">
+
+                <label for="memory-input">Add a new memory</label>
+
+                <textarea
+                    id="memory-input"
+                    placeholder="Example: I am learning Python and building an AI assistant..."
+                    rows="3"
+                ></textarea>
+
+                <button id="add-memory" class="memory-add-btn">
+                    + Save Memory
+                </button>
+
+            </div>
+
+            <div class="memory-list-section">
+
+                <h4>Saved Memories</h4>
+
+                <div id="memory-list"></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- PERSONAL PROFILE MODAL -->
+
+<div class="settings-overlay" id="profile-overlay">
+
+    <div class="settings-modal">
+
+        <div class="settings-header">
+
+            <div>
+                <h2>My Profile 👤</h2>
+                <p>Tell AXION more about yourself.</p>
+            </div>
+
+            <button id="close-profile">&times;</button>
+
+        </div>
+
+        <div class="settings-body">
+
+            <div class="setting-group">
+
+                <label for="profile-name">Your name</label>
+
+                <input
+                    type="text"
+                    id="profile-name"
+                    placeholder="Enter your name"
+                >
+
+            </div>
+
+            <div class="setting-group">
+
+                <label for="profile-role">Occupation / Role</label>
+
+                <input
+                    type="text"
+                    id="profile-role"
+                    placeholder="Example: University student"
+                >
+
+            </div>
+
+            <div class="setting-group">
+
+                <label for="profile-interests">Your interests</label>
+
+                <textarea
+                    id="profile-interests"
+                    placeholder="Example: Technology, science, programming..."
+                    rows="3"
+                ></textarea>
+
+            </div>
+
+            <div class="setting-group">
+
+                <label for="profile-goals">Personal goals</label>
+
+                <textarea
+                    id="profile-goals"
+                    placeholder="What are you working towards?"
+                    rows="3"
+                ></textarea>
+
+            </div>
+
+        </div>
+
+        <div class="settings-footer">
+
+            <button id="save-profile">
+                Save Profile
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<script src="script.js"></script>
+
+</body>
+</html>
