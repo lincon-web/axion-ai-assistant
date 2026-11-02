@@ -55,7 +55,8 @@ app = FastAPI(
 ALLOWED_ORIGINS = [
     "http://localhost:5500",
     "http://127.0.0.1:5500",
-    "http://192.168.100.22:5500",
+    "http://YOUR-LAPTOP-IP:5500",
+    "https://axion-ai-assistant.vercel.app",
 ]
 
 app.add_middleware(

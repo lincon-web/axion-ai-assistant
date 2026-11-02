@@ -3,7 +3,7 @@
 // FRONTEND VERSION 1.0
 // ==========================================
 
-const API_URL = `http://${window.location.hostname}:8000`;
+const API_URL = "https://axion-ai-backend-xitn.onrender.com";
 
 const chatArea = document.getElementById("chat-area");
 const mainContent = document.querySelector(".main-content");
