@@ -1,0 +1,25 @@
+{
+"name": "AXION",
+"short_name": "AXION",
+"description": "Intelligence. Beyond Boundaries.",
+"start_url": "/",
+"scope": "/",
+"display": "standalone",
+"background_color": "#080F1F",
+"theme_color": "#080F1F",
+"orientation": "portrait",
+"icons": [
+{
+"src": "/assets/axion-icon.png",
+"sizes": "512x512",
+"type": "image/png",
+"purpose": "any"
+},
+{
+"src": "/assets/axion-logo.png",
+"sizes": "1024x1024",
+"type": "image/png",
+"purpose": "any"
+}
+]
+}
