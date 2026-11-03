@@ -14,6 +14,33 @@ function setChatLayout(hasMessages) {
     mainContent.classList.toggle("is-empty", !hasMessages);
 }
 
+// ==========================================
+// AXION MARKDOWN RENDERER
+// ==========================================
+
+function renderMarkdown(content) {
+
+    const safeHTML = DOMPurify.sanitize(
+        marked.parse(content)
+    );
+
+    const template = document.createElement("template");
+    template.innerHTML = safeHTML;
+
+    // Wrap tables to allow horizontal scrolling
+    template.content.querySelectorAll("table").forEach(table => {
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "table-wrapper";
+
+        table.parentNode.insertBefore(wrapper, table);
+        wrapper.appendChild(table);
+
+    });
+
+    return template.innerHTML;
+}
+
 // Start with the input centred
 setChatLayout(false);
 
@@ -26,6 +53,45 @@ const welcomeScreen = document.getElementById("welcome-screen");
 let sessionId = sessionStorage.getItem("axion_session_id");
 
 let isLoading = false;
+
+// ==========================================
+// AXION OFFLINE MESSAGE PROTECTION
+// ==========================================
+
+const DRAFT_STORAGE_KEY = "axion-offline-draft";
+
+// Save message locally
+function saveOfflineDraft(message) {
+
+    localStorage.setItem(
+        DRAFT_STORAGE_KEY,
+        message
+    );
+
+}
+
+// Restore saved message
+function restoreOfflineDraft() {
+
+    const savedDraft = localStorage.getItem(
+        DRAFT_STORAGE_KEY
+    );
+
+    if (savedDraft && messageInput) {
+
+        messageInput.value = savedDraft;
+
+        messageInput.style.height = "auto";
+
+        messageInput.style.height =
+            `${messageInput.scrollHeight}px`;
+
+    }
+
+}
+
+// Restore draft when AXION opens
+restoreOfflineDraft();
 
 
 // ==========================================
@@ -77,9 +143,7 @@ function addMessage(role, content) {
 
         messageText.classList.add("message-body");
 
-        messageText.innerHTML = DOMPurify.sanitize(
-            marked.parse(content)
-        );
+        messageText.innerHTML = renderMarkdown(content);
 
     } else {
 
@@ -163,6 +227,9 @@ async function sendMessage() {
 
     addMessage("user", message);
 
+    // Preserve the message until AXION confirms completion
+saveOfflineDraft(message);
+
     messageInput.value = "";
     messageInput.style.height = "auto";
 
@@ -207,9 +274,7 @@ async function sendMessage() {
 
     function renderStream() {
 
-        assistantBody.innerHTML = DOMPurify.sanitize(
-            marked.parse(fullResponse)
-        );
+        assistantBody.innerHTML = renderMarkdown(fullResponse);
 
         if (followStream) {
             scrollToBottom();
@@ -228,9 +293,17 @@ async function sendMessage() {
             },
 
             body: JSON.stringify({
-                message: message,
-                session_id: sessionId
-            })
+    message: message,
+    session_id: sessionId,
+
+    profile: JSON.parse(
+        localStorage.getItem("axion-profile") || "{}"
+    ),
+
+    memories: JSON.parse(
+        localStorage.getItem("axion-memories") || "[]"
+    ).slice(0, 5)
+})
 
         });
 
@@ -323,6 +396,9 @@ async function sendMessage() {
 
                     streamCompleted = true;
 
+                    // Message successfully processed
+localStorage.removeItem(DRAFT_STORAGE_KEY);
+
                     if (assistantBody) {
 
                         assistantBody.classList.remove(
@@ -412,6 +488,20 @@ async function sendMessage() {
 
         console.error("AXION STREAM ERROR:", error);
 
+        // Restore the original message if sending failed
+if (!messageInput.value.trim()) {
+
+    messageInput.value = message;
+
+    messageInput.style.height = "auto";
+
+    messageInput.style.height =
+        `${messageInput.scrollHeight}px`;
+
+    saveOfflineDraft(message);
+
+}
+
         if (assistantBody) {
 
             assistantBody.classList.remove("streaming-cursor");
@@ -424,13 +514,11 @@ async function sendMessage() {
 
             } else {
 
-                assistantBody.innerHTML = DOMPurify.sanitize(
-                    marked.parse(
-                        fullResponse +
-                        "\n\n*Connection interrupted: " +
-                        error.message + "*"
-                    )
-                );
+                assistantBody.innerHTML = renderMarkdown(
+                             fullResponse +
+                            "\n\n*Connection interrupted: " +
+                       error.message + "*"
+                      );
 
             }
 
@@ -503,8 +591,9 @@ messageInput.addEventListener("input", function() {
 
     this.style.height = `${this.scrollHeight}px`;
 
-});
+    saveOfflineDraft(this.value);
 
+});
 
 // ==========================================
 // SUGGESTION BUTTONS
@@ -534,7 +623,10 @@ const saveSettings = document.getElementById("save-settings");
 const workspaceInput = document.getElementById("workspace-name");
 const enterToggle = document.getElementById("enter-to-send");
 const compactToggle = document.getElementById("compact-mode");
+const lightModeBtn = document.getElementById("light-mode-btn");
+const darkModeBtn = document.getElementById("dark-mode-btn");
 
+let selectedTheme = "dark";
 const colorOptions = document.querySelectorAll(".color-option");
 
 let selectedColor = "cyan";
@@ -546,6 +638,21 @@ const accentColors = {
     orange: "#F59E0B"
 };
 
+// Select appearance theme
+
+lightModeBtn.addEventListener("click", () => {
+    selectedTheme = "light";
+
+    lightModeBtn.classList.add("selected");
+    darkModeBtn.classList.remove("selected");
+});
+
+darkModeBtn.addEventListener("click", () => {
+    selectedTheme = "dark";
+
+    darkModeBtn.classList.add("selected");
+    lightModeBtn.classList.remove("selected");
+});
 
 // Open settings
 
@@ -607,6 +714,7 @@ function loadSettings() {
     compactToggle.checked = settings.compactMode || false;
 
     selectedColor = settings.color || "cyan";
+    selectedTheme = settings.theme || "dark";
 
     applySettings();
 }
@@ -642,6 +750,18 @@ function applySettings() {
         compactToggle.checked
     );
 
+// Apply appearance theme
+
+document.body.dataset.theme = selectedTheme;
+
+lightModeBtn.classList.toggle("selected", selectedTheme === "light");
+darkModeBtn.classList.toggle("selected", selectedTheme === "dark");
+
+document.querySelector('meta[name="theme-color"]')?.setAttribute(
+    "content",
+    selectedTheme === "light" ? "#F5F7FB" : "#080F1F"
+);
+
 }
 
 
@@ -657,7 +777,8 @@ saveSettings.addEventListener("click", () => {
 
         compactMode: compactToggle.checked,
 
-        color: selectedColor
+        color: selectedColor,
+        theme: selectedTheme
 
     };
 
@@ -1025,6 +1146,9 @@ const memoryOverlay = document.getElementById("memory-overlay");
 const closeMemory = document.getElementById("close-memory");
 
 const memoryInput = document.getElementById("memory-input");
+const memoryCategory = document.getElementById("memory-category");
+const customMemoryCategory = document.getElementById("custom-memory-category");
+
 const addMemoryBtn = document.getElementById("add-memory");
 const memoryList = document.getElementById("memory-list");
 
@@ -1067,87 +1191,121 @@ function saveMemories() {
 
 }
 
+// Show custom category input when selected
+memoryCategory.addEventListener("change", () => {
+    if (memoryCategory.value === "Custom") {
+        customMemoryCategory.style.display = "block";
+        customMemoryCategory.focus();
+    } else {
+        customMemoryCategory.style.display = "none";
+        customMemoryCategory.value = "";
+    }
+});
+
 
 // ADD MEMORY
 
 addMemoryBtn.addEventListener("click", () => {
-
     const content = memoryInput.value.trim();
 
+    let category = memoryCategory.value;
+
     if (!content) {
-
         alert("Please enter something to remember.");
-
         return;
+    }
 
+    if (category === "Custom") {
+        category = customMemoryCategory.value.trim();
+
+        if (!category) {
+            alert("Please enter a custom category.");
+            return;
+        }
     }
 
     memories.unshift({
-
         id: Date.now().toString(),
-
         content: content,
-
+        category: category,
         createdAt: new Date().toISOString()
-
     });
 
     saveMemories();
 
     memoryInput.value = "";
+    memoryCategory.value = "Personal";
+    customMemoryCategory.value = "";
+    customMemoryCategory.style.display = "none";
 
     renderMemories();
-
 });
 
+function updateMemoryCategoryColor() {
+    const colors = {
+        Study: "#60A5FA",
+        Work: "#C084FC",
+        Personal: "#4ADE80",
+        Projects: "#22D3EE",
+        Important: "#FB923C",
+        Custom: "#CBD5E1"
+    };
 
+    memoryCategory.style.color =
+        colors[memoryCategory.value] || "#CBD5E1";
+}
+
+memoryCategory.addEventListener("change", updateMemoryCategoryColor);
+
+updateMemoryCategoryColor();
+
+    
 // DISPLAY MEMORIES
 
 function renderMemories() {
-
     memoryList.innerHTML = "";
 
     if (memories.length === 0) {
-
         memoryList.innerHTML =
             '<p class="empty-memory">No memories saved yet.</p>';
-
         return;
-
     }
 
     memories.forEach(memory => {
-
         const card = document.createElement("div");
-
         card.className = "memory-card";
 
-        const content = document.createElement("p");
+        const memoryContent = document.createElement("div");
+        memoryContent.className = "memory-content";
 
+        const category = document.createElement("span");
+        category.className = "memory-category";
+
+        const categoryName = memory.category || "Personal";
+
+        category.textContent = categoryName;
+        category.dataset.category = categoryName;
+
+        const content = document.createElement("p");
         content.textContent = memory.content;
 
         const deleteButton = document.createElement("button");
-
         deleteButton.className = "memory-delete";
-
         deleteButton.textContent = "×";
-
         deleteButton.title = "Delete memory";
 
         deleteButton.addEventListener("click", () => {
-
             deleteMemory(memory.id);
-
         });
 
-        card.appendChild(content);
+        memoryContent.appendChild(category);
+        memoryContent.appendChild(content);
 
+        card.appendChild(memoryContent);
         card.appendChild(deleteButton);
 
         memoryList.appendChild(card);
-
     });
-
 }
 
 
@@ -1581,3 +1739,90 @@ window.addEventListener("load", () => {
 
     }, 1200);
 });
+
+// ==========================================
+// AXION SERVICE WORKER REGISTRATION
+// ==========================================
+
+if ("serviceWorker" in navigator) {
+
+    window.addEventListener("load", async () => {
+
+        try {
+
+            const registration = await navigator.serviceWorker.register(
+                "/service-worker.js"
+            );
+
+            console.log(
+                "AXION Service Worker registered:",
+                registration.scope
+            );
+
+        } catch (error) {
+
+            console.error(
+                "AXION Service Worker registration failed:",
+                error
+            );
+
+        }
+
+    });
+
+}
+
+// ==========================================
+// AXION NETWORK STATUS
+// ==========================================
+
+let networkNotice = null;
+
+function createNetworkNotice() {
+
+    networkNotice = document.createElement("div");
+
+    networkNotice.id = "network-notice";
+    networkNotice.className = "network-notice";
+
+    document.body.appendChild(networkNotice);
+
+}
+
+function updateNetworkStatus() {
+
+    if (!networkNotice) {
+        createNetworkNotice();
+    }
+
+    const isOnline = navigator.onLine;
+
+    document.body.classList.toggle("offline-mode", !isOnline);
+
+    if (!isOnline) {
+
+        networkNotice.textContent =
+            "⚠ You're offline. AXION's interface is still available.";
+
+        networkNotice.classList.add("visible");
+        networkNotice.classList.remove("online");
+
+    } else {
+
+        networkNotice.textContent =
+            "✓ Connection restored. You're back online.";
+
+        networkNotice.classList.add("visible", "online");
+
+        setTimeout(() => {
+            networkNotice.classList.remove("visible");
+        }, 3000);
+
+    }
+
+}
+
+window.addEventListener("online", updateNetworkStatus);
+window.addEventListener("offline", updateNetworkStatus);
+
+updateNetworkStatus();

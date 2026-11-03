@@ -25,6 +25,47 @@
 
 }
 
+/* ==========================================
+   AXION LIGHT MODE
+========================================== */
+
+body[data-theme="light"] {
+
+    --bg: #F1F5F9;
+
+    --sidebar: #FFFFFF;
+
+    --surface: #FFFFFF;
+
+    --surface-light: #E8EEF5;
+
+    --border: #D5DEE9;
+
+    --text: #172033;
+
+    --muted: #64748B;
+
+    --subtle: #94A3B8;
+
+    --danger: #DC2626;
+
+}
+
+/* LIGHT MODE - USER MESSAGES */
+
+body[data-theme="light"] .message.user .message-content {
+    background: #E5E7EB;
+    border: 1px solid #D1D5DB;
+}
+
+body[data-theme="light"] .message.user .message-content p {
+    color: #000000 !important;
+}
+
+body[data-theme="light"] .message.user .message-sender {
+    color: #111827;
+}
+
 body {
 font-family: 'Segoe UI', sans-serif;
 background: var(--bg);
@@ -51,13 +92,16 @@ overflow: hidden;
 /* SIDEBAR */
 
 .sidebar {
-width: 260px;
-background: var(--sidebar);
-padding: 25px 18px;
-display: flex;
-flex-direction: column;
-border-right: 1px solid var(--border);
-flex-shrink: 0;
+    width: 260px;
+    height: 100%;
+    min-height: 0;
+    background: var(--sidebar);
+    padding: 25px 18px;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+    flex-shrink: 0;
+    overflow-y: auto;
 }
 
 .logo h2 {
@@ -483,7 +527,7 @@ cursor: not-allowed;
 .message-content p {
     font-size: 14px;
     line-height: 1.8;
-    color: #DCE7F2;
+    color: var(--text);
     overflow-wrap: anywhere;
     white-space: pre-wrap;
     margin: 0;
@@ -603,10 +647,10 @@ opacity: 0.4;
 /* CONVERSATION HISTORY */
 
 .history-section {
-margin-top: 35px;
-flex: 1;
-min-height: 0;
-overflow-y: auto;
+    margin-top: 35px;
+    flex: 1 1 auto;
+    min-height: 120px;
+    overflow-y: auto;
 }
 
 .history-item {
@@ -895,6 +939,88 @@ border-radius: 9px;
 margin-bottom: 10px;
 }
 
+.memory-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.memory-category {
+    display: inline-block;
+    padding: 5px 10px;
+    margin-bottom: 9px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    background: rgba(148, 163, 184, 0.12);
+    color: #CBD5E1;
+}
+
+.memory-category[data-category="Study"] {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60A5FA;
+}
+
+.memory-category[data-category="Work"] {
+    background: rgba(168, 85, 247, 0.15);
+    color: #C084FC;
+}
+
+.memory-category[data-category="Personal"] {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ADE80;
+}
+
+.memory-category[data-category="Projects"] {
+    background: rgba(6, 182, 212, 0.15);
+    color: #22D3EE;
+}
+
+.memory-category[data-category="Important"] {
+    background: rgba(249, 115, 22, 0.15);
+    color: #FB923C;
+}
+
+/* MEMORY CATEGORY BADGES */
+
+.memory-category {
+    display: inline-block;
+    flex-shrink: 0;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    background: rgba(148, 163, 184, 0.12);
+    color: #CBD5E1;
+}
+
+/* Category colours */
+
+.memory-category[data-category="Study"] {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60A5FA;
+}
+
+.memory-category[data-category="Work"] {
+    background: rgba(168, 85, 247, 0.15);
+    color: #C084FC;
+}
+
+.memory-category[data-category="Personal"] {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ADE80;
+}
+
+.memory-category[data-category="Projects"] {
+    background: rgba(6, 182, 212, 0.15);
+    color: #22D3EE;
+}
+
+.memory-category[data-category="Important"] {
+    background: rgba(249, 115, 22, 0.15);
+    color: #FB923C;
+}
+
 .memory-card p {
 font-size: 13px;
 color: #DCE7F2;
@@ -913,6 +1039,31 @@ font-size: 18px;
 color: var(--muted);
 font-size: 12px;
 padding: 10px 0;
+}
+
+/* MEMORY CATEGORY SELECTOR */
+
+#memory-category {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    outline: none;
+}
+
+#memory-category:focus {
+    border-color: var(--accent);
+}
+
+#memory-category option {
+    background: #111827;
+    color: #E2E8F0;
+    padding: 10px;
 }
 
 /* PROFILE SAVE BUTTON */
@@ -1430,7 +1581,7 @@ color: var(--subtle);
 .message-body {
     font-size: 14px;
     line-height: 1.8;
-    color: #DCE7F2;
+    color: var(--text);
     overflow-wrap: anywhere;
 }
 
@@ -1450,4 +1601,220 @@ color: var(--subtle);
     50% {
         opacity: 0;
     }
+}
+
+
+
+/* ==========================================
+   AXION RESPONSIVE MARKDOWN TABLES
+========================================== */
+
+.message-body {
+    max-width: 100%;
+    min-width: 0;
+}
+
+.table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    margin: 18px 0;
+    border-radius: 10px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.message-body table {
+    width: 100%;
+    min-width: 480px;
+    border-collapse: collapse;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.message-body th,
+.message-body td {
+    padding: 12px 14px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    text-align: left;
+    vertical-align: top;
+    white-space: normal;
+    min-width: 110px;
+}
+
+.message-body th {
+    color: var(--accent);
+    background: rgba(34, 211, 238, 0.10);
+    font-weight: 600;
+}
+
+.message-body tbody tr:nth-child(even) {
+    background: rgba(148, 163, 184, 0.05);
+}
+
+/* ==========================================
+   AXION NETWORK NOTIFICATION
+========================================== */
+
+.network-notice {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translate(-50%, -20px);
+    z-index: 10000;
+
+    width: max-content;
+    max-width: calc(100% - 30px);
+
+    padding: 12px 18px;
+    border-radius: 10px;
+
+    background: #7F1D1D;
+    color: #FEE2E2;
+
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition: all 0.3s ease;
+}
+
+.network-notice.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+.network-notice.online {
+    background: #14532D;
+    color: #DCFCE7;
+}
+
+@media (max-width: 600px) {
+
+    .network-notice {
+        top: 12px;
+        font-size: 12px;
+        padding: 10px 14px;
+    }
+
+}
+
+/* ==========================================
+   APPEARANCE SETTINGS
+========================================== */
+
+.theme-options {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.theme-option {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.theme-option:hover {
+    border-color: var(--accent);
+}
+
+.theme-option.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+/* LIGHT MODE USER MESSAGE VISIBILITY */
+
+/* USER MESSAGE VISIBILITY */
+
+/* USER MESSAGE VISIBILITY */
+
+.message.user .message-content {
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+}
+
+.message.user .message-content p {
+    color: var(--text) !important;
+    font-weight: 500;
+}
+
+.message.user .message-sender {
+    color: var(--text);
+}
+
+/* ==========================================
+   AXION USER MESSAGE TEXT VISIBILITY
+========================================== */
+
+.message.user .message-body {
+    color: var(--text) !important;
+    font-size: 14px;
+    line-height: 1.8;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+/* LIGHT MODE */
+
+body[data-theme="light"] .message.user .message-body {
+    color: #000000 !important;
+}
+
+/* ==========================================
+   AXION LIGHT MODE - MARKDOWN TABLE FIX
+========================================== */
+
+body[data-theme="light"] .message-body {
+    color: #172033;
+}
+
+body[data-theme="light"] .message-body table {
+    color: #172033;
+    background: #FFFFFF;
+}
+
+body[data-theme="light"] .message-body th {
+    color: #0F172A;
+    background: #E2E8F0;
+    border-color: #CBD5E1;
+}
+
+body[data-theme="light"] .message-body td {
+    color: #172033;
+    border-color: #CBD5E1;
+}
+
+body[data-theme="light"] .message-body tbody tr:nth-child(even) {
+    background: #F1F5F9;
+}
+
+body[data-theme="light"] .message-body strong {
+    color: #000000;
+}
+
+body[data-theme="light"] .message-body code {
+    color: #172033;
+    background: #E2E8F0;
+}
+
+body[data-theme="light"] .message-body pre {
+    background: #E2E8F0;
+    color: #172033;
 }

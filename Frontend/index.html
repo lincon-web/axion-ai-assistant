@@ -301,6 +301,38 @@
                 </div>
             </div>
 
+            <!-- APPEARANCE MODE -->
+
+<div class="setting-group">
+
+    <label>Appearance</label>
+
+    <div class="theme-options">
+
+        <button
+            type="button"
+            class="theme-option"
+            id="light-mode-btn"
+            data-theme="light"
+        >
+            <span>☀️</span>
+            <span>Light</span>
+        </button>
+
+        <button
+            type="button"
+            class="theme-option"
+            id="dark-mode-btn"
+            data-theme="dark"
+        >
+            <span>🌙</span>
+            <span>Dark</span>
+        </button>
+
+    </div>
+
+</div>
+
             <div class="setting-toggle">
                 <div>
                     <h4>Enter to send</h4>
@@ -348,19 +380,40 @@
 
             <div class="setting-group">
 
-                <label for="memory-input">Add a new memory</label>
 
-                <textarea
-                    id="memory-input"
-                    placeholder="Example: I am learning Python and building an AI assistant..."
-                    rows="3"
-                ></textarea>
+<label for="memory-input">Add a new memory</label>
 
-                <button id="add-memory" class="memory-add-btn">
-                    + Save Memory
-                </button>
+<textarea
+    id="memory-input"
+    placeholder="Example: I am learning Python and building an AI assistant..."
+    rows="3"
+></textarea>
 
-            </div>
+<label for="memory-category">Memory category</label>
+
+<select id="memory-category">
+    <option value="Study">📚 Study</option>
+    <option value="Work">💼 Work</option>
+    <option value="Personal" selected>👤 Personal</option>
+    <option value="Projects">🚀 Projects</option>
+    <option value="Important">⭐ Important</option>
+    <option value="Custom">＋ Custom category</option>
+</select>
+
+<input
+    type="text"
+    id="custom-memory-category"
+    placeholder="Enter your custom category..."
+    style="display: none;"
+>
+
+<button id="add-memory" class="memory-add-btn">
+    + Save Memory
+</button>
+
+
+</div>
+
 
             <div class="memory-list-section">
 
