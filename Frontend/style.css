@@ -2086,3 +2086,33 @@ body[data-theme="light"] .message-body pre {
 .password-toggle:hover {
     color: #38BDF8;
 }
+
+/* =================================
+   AXION SIGN OUT BUTTON
+================================= */
+
+.logout-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 13px 16px;
+    margin-top: 10px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: #F87171;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.logout-btn span:first-child {
+    font-size: 20px;
+}
+
+.logout-btn:hover {
+    background: rgba(248, 113, 113, 0.10);
+    border-color: rgba(248, 113, 113, 0.2);
+}

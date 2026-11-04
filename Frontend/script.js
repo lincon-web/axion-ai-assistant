@@ -1603,52 +1603,69 @@ document.getElementById("about-void").addEventListener("click", () => {
 
 function updateWelcomeGreeting() {
 
-    const welcomeTitle = document.getElementById("welcome-title");
-    const welcomeSubtitle = document.getElementById("welcome-subtitle");
 
-    if (!welcomeTitle || !welcomeSubtitle) return;
+const welcomeTitle = document.getElementById("welcome-title");
+const welcomeSubtitle = document.getElementById("welcome-subtitle");
 
-    // Retrieve saved profile
-    let profile = {};
+if (!welcomeTitle || !welcomeSubtitle) return;
 
-    try {
-        profile = JSON.parse(localStorage.getItem("axion-profile")) || {};
-    } catch (error) {
-        console.error("Could not load profile:", error);
-    }
+// Retrieve authenticated account
+let authUser = {};
 
-    const name = profile.name?.trim();
-
-    // Determine time of day
-    const hour = new Date().getHours();
-
-    let greeting;
-
-    if (hour < 12) {
-        greeting = "Good morning";
-    } else if (hour < 17) {
-        greeting = "Good afternoon";
-    } else {
-        greeting = "Good evening";
-    }
-
-    // Display personalised greeting
-    welcomeTitle.textContent = name
-        ? `${greeting}, ${name} 👋`
-        : "Welcome to AXION.";
-
-    welcomeSubtitle.textContent = name
-        ? "Your personal AI assistant is ready. What shall we accomplish today?"
-        : "Your personal AI assistant. Think, create, learn and get things done.";
+try {
+    authUser = JSON.parse(
+        localStorage.getItem("axion-auth-user") || "{}"
+    );
+} catch (error) {
+    console.error("Could not load authenticated user:", error);
 }
 
-// Update greeting when VOID loads
+// Retrieve personal profile
+let profile = {};
+
+try {
+    profile = JSON.parse(
+        localStorage.getItem("axion-profile") || "{}"
+    );
+} catch (error) {
+    console.error("Could not load profile:", error);
+}
+
+// Authenticated account name takes priority
+const name = authUser.name?.trim() || profile.name?.trim();
+
+// Determine time of day
+const hour = new Date().getHours();
+
+let greeting;
+
+if (hour < 12) {
+    greeting = "Good morning";
+} else if (hour < 17) {
+    greeting = "Good afternoon";
+} else {
+    greeting = "Good evening";
+}
+
+// Display personalised greeting
+welcomeTitle.textContent = name
+    ? `${greeting}, ${name} 👋`
+    : "Welcome to AXION.";
+
+welcomeSubtitle.textContent =
+    "Your personal AI assistant is ready. What shall we accomplish today?";
+
+
+}
+
+// Update greeting
 updateWelcomeGreeting();
 
 // Update greeting when profile is saved
 document.getElementById("save-profile")?.addEventListener("click", () => {
-    updateWelcomeGreeting();
+updateWelcomeGreeting();
 });
+
 
 // =================================
 // AXION MOBILE NAVIGATION LOGIC
@@ -2048,8 +2065,17 @@ authForm.addEventListener("submit", async (event) => {
 
         alert(`Welcome to AXION, ${data.user.name}!`);
 
-        console.log("AXION authentication successful.");
-        console.log("Authenticated user:", data.user);
+// Hide authentication screen
+document.getElementById("auth-screen").classList.add("hidden");
+
+// Show AXION workspace
+document.querySelector(".app-container").style.display = "flex";
+
+// Clear authentication form
+authForm.reset();
+
+console.log("AXION authentication successful.");
+console.log("Authenticated user:", data.user);
 
     } catch (error) {
 
@@ -2062,5 +2088,44 @@ authForm.addEventListener("submit", async (event) => {
         authSubmitBtn.textContent = "Sign In";
 
     }
+
+});
+
+// ==========================================
+// AXION LOGOUT
+// ==========================================
+
+const logoutBtn = document.getElementById("logout-btn");
+
+logoutBtn?.addEventListener("click", () => {
+
+    const confirmLogout = confirm(
+        "Are you sure you want to sign out of AXION?"
+    );
+
+    if (!confirmLogout) return;
+
+    // Remove authentication credentials
+    localStorage.removeItem("axion-auth-token");
+    localStorage.removeItem("axion-auth-user");
+
+    // Clear current conversation session
+    sessionStorage.removeItem("axion_session_id");
+
+    // Return to authentication screen
+    document.querySelector(".app-container").style.display = "none";
+
+    document.getElementById("auth-screen").classList.remove("hidden");
+
+    // Reset authentication form
+    authForm.reset();
+
+    authError.textContent = "";
+
+    if (isRegistering) {
+        authToggleBtn.click();
+    }
+
+    console.log("User successfully signed out.");
 
 });
