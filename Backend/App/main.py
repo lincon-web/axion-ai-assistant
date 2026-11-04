@@ -4,7 +4,12 @@
 # POWERED BY GROQ + POSTGRESQL
 # ==========================================
 
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+
+from pwdlib import PasswordHash
+import jwt
+from jwt.exceptions import InvalidTokenError
 from fastapi.responses import StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -22,9 +27,14 @@ import json
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 
-from Backend.App.config import GROQ_API_KEY
+from Backend.App.config import (
+    GROQ_API_KEY,
+    JWT_SECRET_KEY,
+    JWT_ALGORITHM,
+    JWT_ACCESS_TOKEN_EXPIRE_MINUTES
+)
 from Backend.App.database import get_db, SessionLocal
-from Backend.App.models import Conversation, Message
+from Backend.App.models import User, Conversation, Message
 
 
 # ==========================================
@@ -38,6 +48,62 @@ client = Groq(
 )
 
 MODEL_NAME = "openai/gpt-oss-120b"
+FALLBACK_MODEL_NAME = "qwen/qwen3.8-27b"
+
+def should_use_fallback(error):
+    status_code = getattr(error, "status_code", None)
+
+    return status_code == 404 or (
+        isinstance(status_code, int) and 500 <= status_code <= 599
+    )
+
+def log_model_usage(model, usage):
+
+    if usage is None:
+        print(f"AXION MODEL: {model} | Usage data unavailable")
+        return
+
+    print("\n========== AXION USAGE ==========")
+    print(f"Model: {model}")
+    print(f"Prompt tokens: {usage.prompt_tokens}")
+    print(f"Completion tokens: {usage.completion_tokens}")
+    print(f"Total tokens: {usage.total_tokens}")
+    print("=================================\n")
+
+# ==========================================
+# AXION AUTHENTICATION CONFIGURATION
+# ==========================================
+
+password_hash = PasswordHash.recommended()
+
+security = HTTPBearer()
+
+def hash_password(password: str):
+    return password_hash.hash(password)
+
+
+def verify_password(password: str, hashed_password: str):
+    return password_hash.verify(password, hashed_password)
+
+
+def create_access_token(user_id: int):
+
+    from datetime import timedelta
+
+    expires = datetime.now(timezone.utc) + timedelta(
+        minutes=JWT_ACCESS_TOKEN_EXPIRE_MINUTES
+    )
+
+    payload = {
+        "sub": str(user_id),
+        "exp": expires
+    }
+
+    return jwt.encode(
+        payload,
+        JWT_SECRET_KEY,
+        algorithm=JWT_ALGORITHM
+    )
 
 # ==========================================
 # CONTEXT MANAGEMENT
@@ -108,6 +174,15 @@ class RenameConversationRequest(BaseModel):
 
     session_id: str | None = None
 
+class RegisterRequest(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+    email: str = Field(min_length=5, max_length=255)
+    password: str = Field(min_length=8, max_length=128)
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
 
 # ==========================================
 # AXION PERSONALITY
@@ -267,6 +342,206 @@ PERSONALIZATION GUIDELINES:
 
     return messages
 
+  # ==========================================
+# AI CONVERSATION TITLE GENERATOR
+# ==========================================
+
+def generate_conversation_title(user_message, ai_response):
+
+    try:
+
+        response = client.chat.completions.create(
+            model=MODEL_NAME,
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "Generate a short, meaningful title "
+                        "for this conversation. "
+                        "Use 3-7 words maximum. "
+                        "Return only the title. "
+                        "Do not use quotation marks."
+                    )
+                },
+                {
+                    "role": "user",
+                    "content": (
+                        f"User message: {user_message}\n"
+                        f"Assistant response: {ai_response[:1500]}"
+                    )
+                }
+            ],
+            max_completion_tokens=40
+        )
+
+        title = response.choices[0].message.content
+
+        if title and title.strip():
+
+            return title.strip().strip('"')[:255]
+
+    except Exception as error:
+
+        print("TITLE GENERATION ERROR:", repr(error))
+
+    return user_message.strip()[:60]  
+
+ # ==========================================
+# USER REGISTRATION
+# ==========================================
+
+@app.post("/auth/register", status_code=201)
+def register(request: RegisterRequest, db: Session = Depends(get_db)):
+
+    email = request.email.strip().lower()
+
+    existing_user = db.query(User).filter(
+        User.email == email
+    ).first()
+
+    if existing_user:
+        raise HTTPException(
+            status_code=409,
+            detail="An account with this email already exists."
+        )
+
+    user = User(
+        name=request.name.strip(),
+        email=email,
+        password_hash=hash_password(request.password)
+    )
+
+    db.add(user)
+
+    try:
+        db.commit()
+        db.refresh(user)
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to create your account."
+        )
+
+    return {
+        "message": "Account created successfully.",
+        "user": {
+            "id": user.id,
+            "name": user.name,
+            "email": user.email
+        }
+    }
+
+
+# ==========================================
+# USER LOGIN
+# ==========================================
+
+@app.post("/auth/login")
+def login(request: LoginRequest, db: Session = Depends(get_db)):
+
+    email = request.email.strip().lower()
+
+    user = db.query(User).filter(
+        User.email == email
+    ).first()
+
+    if not user or not verify_password(
+        request.password,
+        user.password_hash
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Incorrect email or password."
+        )
+
+    token = create_access_token(user.id)
+
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "user": {
+            "id": user.id,
+            "name": user.name,
+            "email": user.email
+        }
+    }
+
+
+# ==========================================
+# AUTHENTICATED USER
+# ==========================================
+
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+    db: Session = Depends(get_db)
+):
+
+    token = credentials.credentials
+
+    try:
+        payload = jwt.decode(
+            token,
+            JWT_SECRET_KEY,
+            algorithms=[JWT_ALGORITHM]
+        )
+
+        user_id = int(payload.get("sub"))
+
+    except (InvalidTokenError, ValueError, TypeError):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or expired authentication token."
+        )
+
+    user = db.query(User).filter(
+        User.id == user_id
+    ).first()
+
+    if not user:
+        raise HTTPException(
+            status_code=401,
+            detail="User account not found."
+        )
+
+    return user
+
+# ==========================================
+# CONVERSATION OWNERSHIP VERIFICATION
+# ==========================================
+
+def get_owned_conversation(db, session_id, user_id):
+
+    conversation = db.query(Conversation).filter(
+        Conversation.id == session_id
+    ).first()
+
+    if conversation is None or conversation.user_id != user_id:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Conversation not found."
+        )
+
+    return conversation
+
+
+# ==========================================
+# CURRENT USER PROFILE
+# ==========================================
+
+@app.get("/auth/me")
+def get_my_account(
+    current_user: User = Depends(get_current_user)
+):
+
+    return {
+        "id": current_user.id,
+        "name": current_user.name,
+        "email": current_user.email
+    }
+
 # ==========================================
 # HOME ENDPOINT
 # ==========================================
@@ -320,7 +595,8 @@ def health_check(db: Session = Depends(get_db)):
 @app.post("/chat")
 def chat(
     request: ChatRequest,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
 
     if not request.message.strip():
@@ -338,12 +614,19 @@ def chat(
         Conversation.id == session_id
     ).first()
 
+    if conversation and conversation.user_id != current_user.id:
+        raise HTTPException(
+            status_code=404,
+            detail="Conversation not found."
+        )
+
     # Create a new conversation if necessary
 
     if conversation is None:
 
         conversation = Conversation(
             id=session_id,
+            user_id=current_user.id,
             title=request.message.strip()[:255]
         )
 
@@ -375,30 +658,49 @@ def chat(
     # Build optimized conversation context
 
     messages = build_conversation_context(
-    previous_messages,
-    request.message,
-    request.profile,
-    request.memories
-)
+        previous_messages,
+        request.message,
+        request.profile,
+        request.memories
+    )
 
     # Request AI response
 
     try:
+        try:
+            response = client.chat.completions.create(
+                model=MODEL_NAME,
+                messages=messages,
+                max_completion_tokens=2048
+            )
 
-        response = client.chat.completions.create(
-            model=MODEL_NAME,
-            messages=messages,
-            max_completion_tokens=2048
-        )
+            active_model = MODEL_NAME
+
+        except Exception as primary_error:
+
+            if not should_use_fallback(primary_error):
+                raise
+
+            print(
+                "PRIMARY MODEL FAILED. SWITCHING TO FALLBACK:",
+                repr(primary_error)
+            )
+
+            response = client.chat.completions.create(
+                model=FALLBACK_MODEL_NAME,
+                messages=messages,
+                max_completion_tokens=2048
+            )
+
+            active_model = FALLBACK_MODEL_NAME
 
         ai_response = response.choices[0].message.content
 
+        print("AXION ACTIVE MODEL:", active_model)
+        log_model_usage(active_model, response.usage)
+
         if not ai_response:
-
-            raise ValueError(
-                "AXION returned an empty response."
-            )
-
+            raise ValueError("AXION returned an empty response.")
 
     except RateLimitError as error:
         db.rollback()
@@ -439,6 +741,14 @@ def chat(
         db.add(user_message)
         db.add(assistant_message)
 
+        # Generate an AI-powered conversation title
+
+        if len(previous_messages) == 0:
+            conversation.title = generate_conversation_title(
+                request.message,
+                ai_response
+            )
+
         conversation.updated_at = datetime.now(timezone.utc)
 
         db.commit()
@@ -466,12 +776,17 @@ def chat(
 # ==========================================
 
 @app.get("/conversations")
-def get_conversations(db: Session = Depends(get_db)):
+def get_conversations(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
 
     try:
-        conversations = db.query(Conversation).order_by(
-            Conversation.updated_at.desc()
-        ).all()
+        conversations = db.query(Conversation).filter(
+    Conversation.user_id == current_user.id
+).order_by(
+    Conversation.updated_at.desc()
+).all()
 
         return [
             {
@@ -498,7 +813,10 @@ def get_conversations(db: Session = Depends(get_db)):
 # ==========================================
 
 @app.post("/chat/stream")
-def stream_chat(request: ChatRequest):
+def stream_chat(
+    request: ChatRequest,
+    current_user: User = Depends(get_current_user)
+):
 
     if not request.message.strip():
         raise HTTPException(
@@ -521,12 +839,20 @@ def stream_chat(request: ChatRequest):
                 Conversation.id == session_id
             ).first()
 
+            if conversation and conversation.user_id != current_user.id:
+                yield f"data: {json.dumps({
+                    'type': 'error',
+                    'message': 'Conversation not found.'
+                })}\n\n"
+                return
+
             if conversation is None:
 
                 conversation = Conversation(
-                    id=session_id,
-                    title=request.message.strip()[:255]
-                )
+    id=session_id,
+    user_id=current_user.id,
+    title=request.message.strip()[:255]
+)
 
                 db.add(conversation)
                 db.flush()
@@ -558,33 +884,89 @@ def stream_chat(request: ChatRequest):
 
             # Request streaming response from Groq
 
-            stream = client.chat.completions.create(
-                model=MODEL_NAME,
-                messages=messages,
-                max_completion_tokens=MAX_COMPLETION_TOKENS,
-                stream=True
-            )
+            active_model = MODEL_NAME
+
+            try:
+
+                stream = client.chat.completions.create(
+                    model=MODEL_NAME,
+                    messages=messages,
+                    max_completion_tokens=MAX_COMPLETION_TOKENS,
+                    stream=True
+                )
+
+            except Exception as primary_error:
+
+                if not should_use_fallback(primary_error):
+                    raise
+
+                print(
+                    "PRIMARY STREAMING MODEL FAILED. SWITCHING TO FALLBACK:",
+                    repr(primary_error)
+                )
+
+                active_model = FALLBACK_MODEL_NAME
+
+                stream = client.chat.completions.create(
+                    model=FALLBACK_MODEL_NAME,
+                    messages=messages,
+                    max_completion_tokens=MAX_COMPLETION_TOKENS,
+                    stream=True
+                )
+
+            print("AXION ACTIVE MODEL:", active_model)
+
+            
 
             # Receive generated chunks
 
-            for chunk in stream:
+            try:
 
-                content = chunk.choices[0].delta.content
+                for chunk in stream:
 
-                if content:
+                    content = chunk.choices[0].delta.content
 
-                    full_response += content
+                    if content:
 
-                    yield f"data: {json.dumps({
-                        'type': 'chunk',
-                        'content': content
-                    })}\n\n"
+                        full_response += content
 
-            if not full_response.strip():
+                        yield f"data: {json.dumps({
+                            'type': 'chunk',
+                            'content': content
+                        })}\n\n"
 
-                raise ValueError(
-                    "AXION returned an empty response."
-                )
+            except Exception as stream_error:
+
+                if not full_response and active_model == MODEL_NAME and should_use_fallback(stream_error):
+
+                    print("PRIMARY STREAM FAILED. RETRYING WITH FALLBACK:", repr(stream_error))
+
+                    active_model = FALLBACK_MODEL_NAME
+
+                    stream = client.chat.completions.create(
+                        model=FALLBACK_MODEL_NAME,
+                        messages=messages,
+                        max_completion_tokens=MAX_COMPLETION_TOKENS,
+                        stream=True
+                    )
+
+                    for chunk in stream:
+
+                        content = chunk.choices[0].delta.content
+
+                        if content:
+
+                            full_response += content
+
+                            yield f"data: {json.dumps({
+                                'type': 'chunk',
+                                'content': content
+                            })}\n\n"
+
+                else:
+                    raise
+
+            print("AXION ACTIVE MODEL:", active_model)
 
             # Save both messages to the database
 
@@ -602,6 +984,14 @@ def stream_chat(request: ChatRequest):
 
             db.add(user_message)
             db.add(assistant_message)
+
+            # Generate an AI-powered conversation title
+            if len(previous_messages) == 0:
+
+                conversation.title = generate_conversation_title(
+                    request.message,
+                    full_response
+                )
 
             conversation.updated_at = datetime.now(timezone.utc)
 
@@ -670,14 +1060,17 @@ def stream_chat(request: ChatRequest):
 # ==========================================
 
 @app.get("/chat/history/{session_id}")
-def get_history(
+def get_chat_history(
     session_id: str,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
 
-    conversation = db.query(Conversation).filter(
-        Conversation.id == session_id
-    ).first()
+    conversation = get_owned_conversation(
+    db,
+    session_id,
+    current_user.id
+)
 
     if conversation is None:
 
@@ -710,14 +1103,17 @@ def get_history(
 # ==========================================
 
 @app.delete("/chat/clear/{session_id}")
-def clear_conversation(
+def clear_chat(
     session_id: str,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
 
-    conversation = db.query(Conversation).filter(
-        Conversation.id == session_id
-    ).first()
+    conversation = get_owned_conversation(
+    db,
+    session_id,
+    current_user.id
+)
 
     if conversation is None:
 
@@ -751,12 +1147,16 @@ def clear_conversation(
 def rename_conversation(
     conversation_id: str,
     request: RenameConversationRequest,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
+    
     try:
-        conversation = db.query(Conversation).filter(
-            Conversation.id == conversation_id
-        ).first()
+        conversation = get_owned_conversation(
+    db,
+    conversation_id,
+    current_user.id
+)
 
         if not conversation:
             raise HTTPException(

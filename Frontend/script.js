@@ -1826,3 +1826,241 @@ window.addEventListener("online", updateNetworkStatus);
 window.addEventListener("offline", updateNetworkStatus);
 
 updateNetworkStatus();
+
+// ==========================================
+// AXION LOGIN / REGISTRATION TOGGLE
+// ==========================================
+
+let isRegistering = false;
+
+const authForm = document.getElementById("auth-form");
+const authTitle = document.getElementById("auth-title");
+const authSubtitle = document.getElementById("auth-subtitle");
+const authNameGroup = document.getElementById("auth-name-group");
+const authConfirmGroup = document.getElementById("auth-confirm-group");
+const authSwitchText = document.getElementById("auth-switch-text");
+const authToggleBtn = document.getElementById("auth-toggle-btn");
+const authSubmitBtn = document.getElementById("auth-submit-btn");
+const authError = document.getElementById("auth-error");
+
+authToggleBtn.addEventListener("click", () => {
+
+    isRegistering = !isRegistering;
+
+    authError.textContent = "";
+
+    authForm.reset();
+
+    if (isRegistering) {
+
+        authTitle.textContent = "Create Account";
+
+        authSubtitle.textContent =
+            "Create your personal AXION workspace.";
+
+        authNameGroup.hidden = false;
+        authConfirmGroup.hidden = false;
+
+        authSwitchText.textContent =
+            "Already have an account?";
+
+        authToggleBtn.textContent = "Sign In";
+
+        authSubmitBtn.textContent = "Create Account";
+
+        document.getElementById("auth-name").required = true;
+
+        document.getElementById("auth-confirm-password").required = true;
+
+    } else {
+
+        authTitle.textContent = "Welcome Back";
+
+        authSubtitle.textContent =
+            "Sign in to continue to your personal assistant.";
+
+        authNameGroup.hidden = true;
+        authConfirmGroup.hidden = true;
+
+        authSwitchText.textContent =
+            "Don't have an account?";
+
+        authToggleBtn.textContent = "Create Account";
+
+        authSubmitBtn.textContent = "Sign In";
+
+        document.getElementById("auth-name").required = false;
+
+        document.getElementById("auth-confirm-password").required = false;
+    }
+
+});
+
+// ==========================================
+// AXION PASSWORD VISIBILITY TOGGLE
+// ==========================================
+
+document.querySelectorAll(".password-toggle").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        const targetId = button.dataset.target;
+        const passwordInput = document.getElementById(targetId);
+
+        if (passwordInput.type === "password") {
+
+            passwordInput.type = "text";
+            button.textContent = "🙈";
+            button.setAttribute("aria-label", "Hide password");
+
+        } else {
+
+            passwordInput.type = "password";
+            button.textContent = "👁";
+            button.setAttribute("aria-label", "Show password");
+
+        }
+
+    });
+
+});
+
+// ==========================================
+// AXION AUTHENTICATION - BACKEND CONNECTION
+// ==========================================
+
+const AUTH_TOKEN_KEY = "axion-auth-token";
+const AUTH_USER_KEY = "axion-auth-user";
+
+authForm.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    authError.textContent = "";
+
+    const email = document.getElementById("auth-email").value.trim();
+    const password = document.getElementById("auth-password").value;
+
+    const name = document.getElementById("auth-name").value.trim();
+
+    const confirmPassword =
+        document.getElementById("auth-confirm-password").value;
+
+    // ======================================
+    // REGISTRATION
+    // ======================================
+
+    if (isRegistering) {
+
+        if (password !== confirmPassword) {
+            authError.textContent = "Passwords do not match.";
+            return;
+        }
+
+        authSubmitBtn.disabled = true;
+        authSubmitBtn.textContent = "Creating Account...";
+
+        try {
+
+            const response = await fetch(`${API_URL}/auth/register`, {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    name: name,
+                    email: email,
+                    password: password
+                })
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Registration failed.");
+            }
+
+            alert("Your AXION account has been created successfully!");
+
+            authToggleBtn.click();
+
+            document.getElementById("auth-email").value = email;
+
+        } catch (error) {
+
+            authError.textContent = error.message;
+
+        } finally {
+
+            authSubmitBtn.disabled = false;
+
+            authSubmitBtn.textContent = isRegistering
+                ? "Create Account"
+                : "Sign In";
+
+        }
+
+        return;
+    }
+
+    // ======================================
+    // LOGIN
+    // ======================================
+
+    authSubmitBtn.disabled = true;
+    authSubmitBtn.textContent = "Signing In...";
+
+    try {
+
+        const response = await fetch(`${API_URL}/auth/login`, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                email: email,
+                password: password
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Login failed.");
+        }
+
+        // SAVE AUTHENTICATION DETAILS
+
+        localStorage.setItem(AUTH_TOKEN_KEY, data.access_token);
+
+        localStorage.setItem(
+            AUTH_USER_KEY,
+            JSON.stringify(data.user)
+        );
+
+        alert(`Welcome to AXION, ${data.user.name}!`);
+
+        console.log("AXION authentication successful.");
+        console.log("Authenticated user:", data.user);
+
+    } catch (error) {
+
+        authError.textContent = error.message;
+
+    } finally {
+
+        authSubmitBtn.disabled = false;
+
+        authSubmitBtn.textContent = "Sign In";
+
+    }
+
+});
