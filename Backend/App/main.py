@@ -184,6 +184,9 @@ class LoginRequest(BaseModel):
     email: str
     password: str
 
+class DeleteAccountRequest(BaseModel):
+    password: str = Field(min_length=8, max_length=128)   
+
 # ==========================================
 # AXION PERSONALITY
 # ==========================================
@@ -541,6 +544,36 @@ def get_my_account(
         "name": current_user.name,
         "email": current_user.email
     }
+
+@app.delete("/auth/delete-account")
+def delete_account(
+    request: DeleteAccountRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    # Verify the user's current password
+    if not verify_password(request.password, current_user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect password."
+        )
+
+    try:
+        # Delete the authenticated user.
+        # SQLAlchemy relationships cascade to conversations and messages.
+        db.delete(current_user)
+        db.commit()
+
+        return {
+            "message": "Your AXION account has been permanently deleted."
+        }
+
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Account deletion failed. Please try again."
+        )
 
 # ==========================================
 # HOME ENDPOINT
