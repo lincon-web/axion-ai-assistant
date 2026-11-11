@@ -181,141 +181,190 @@
 
 <aside class="sidebar">
 
-    <!-- AXION BRAND -->
-    <div class="logo">
-        <img
-            src="assets/axion-logo.png"
-            alt="AXION — Intelligence Beyond Boundaries"
-            class="axion-logo"
-        >
+               <!-- AXION BRAND -->
+<div class="logo">
+
+    <img
+        src="assets/axion-logo.png"
+        alt="AXION — Intelligence Beyond Boundaries"
+        class="axion-logo"
+    >
+</div>
+
+<!-- PRIMARY ACTIONS -->
+<div class="sidebar-actions">
+
+    <button class="new-chat-btn" id="new-chat" type="button">
+        <svg class="action-icon" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14"/>
+        </svg>
+        <span>New Chat</span>
+    </button>
+
+    <button class="search-toggle-btn" id="search-toggle"
+            type="button" title="Search conversations"
+            aria-label="Search conversations">
+        <svg class="action-icon" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round">
+            <circle cx="10.8" cy="10.8" r="6.8"/>
+            <path d="m16 16 4 4"/>
+        </svg>
+    </button>
+
+</div>
+
+<!-- CONVERSATION SEARCH -->
+<div class="chat-search-container" id="chat-search-container">
+    <input type="text" id="chat-search-input"
+           placeholder="Search conversations..." autocomplete="off">
+</div>
+
+<!-- WORKSPACE NAVIGATION -->
+<div class="sidebar-section">
+
+    <p class="section-title">WORKSPACE</p>
+
+    <div class="sidebar-item" id="chat-nav">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/>
+            <path d="M8 10h8M8 14h5"/>
+        </svg>
+        <span>Chat</span>
     </div>
 
-    <!-- PRIMARY ACTIONS -->
-    <div class="sidebar-actions">
+    <div class="sidebar-item" id="tasks-nav">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="3" width="16" height="18" rx="2.5"/>
+            <path d="m8 9 1.5 1.5L12 8M14 9h2M8 15l1.5 1.5L12 14M14 15h2"/>
+        </svg>
+        <span>Tasks</span>
+    </div>
 
-        <button class="new-chat-btn" id="new-chat" type="button">
-            <span>＋</span>
-            <span>New Chat</span>
-        </button>
+    <div class="sidebar-item" id="memory-btn">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 4a4 4 0 0 0-7 2.7A4 4 0 0 0 4 14a4 4 0 0 0 4 6h4"/>
+            <path d="M12 4a4 4 0 0 1 7 2.7A4 4 0 0 1 20 14a4 4 0 0 1-4 6h-4"/>
+            <path d="M12 4v16M8 9c2 0 3 1 4 3M16 9c-2 0-3 1-4 3M8 15c2 0 3-1 4-3M16 15c-2 0-3-1-4-3"/>
+        </svg>
+        <span>Memory</span>
+    </div>
 
-        <button
-            class="search-toggle-btn"
-            id="search-toggle"
-            type="button"
-            title="Search conversations"
-            aria-label="Search conversations"
-        >
-            ⌕
-        </button>
+</div>
+
+<!-- PERSONAL NAVIGATION -->
+<div class="sidebar-section">
+
+    <p class="section-title">PERSONAL</p>
+
+    <div class="sidebar-item" id="profile-btn">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="3.5"/>
+            <path d="M5 20a7 7 0 0 1 14 0"/>
+        </svg>
+        <span>My Profile</span>
+    </div>
+
+    <div class="sidebar-item" id="account-btn">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="3"/>
+            <path d="M5 19a7 7 0 0 1 10-6.4"/>
+            <circle cx="18" cy="17" r="3"/>
+            <path d="M18 15.5v3M16.5 17h3"/>
+        </svg>
+        <span>Account</span>
+    </div>
+
+    <div class="sidebar-item" id="settings-btn">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/>
+            <path d="m19.4 15 .1.1 1.1.9-1.5 2.6-1.4-.6a8 8 0 0 1-1.5.9L16 20.5h-3l-.3-1.6a8 8 0 0 1-1.5-.9l-1.4.6-1.5-2.6 1.1-.9a7 7 0 0 1 0-1.8l-1.1-.9 1.5-2.6 1.4.6a8 8 0 0 1 1.5-.9L13 7.9h3l.3 1.6a8 8 0 0 1 1.5.9l1.4-.6 1.5 2.6-1.1.9a7 7 0 0 1-.2 1.7Z"/>
+        </svg>
+        <span>Settings</span>
+    </div>
+
+</div>
+
+<!-- RECENT CONVERSATIONS -->
+<div class="history-section">
+
+    <p class="section-title">RECENT CHATS</p>
+
+    <div id="conversation-list">
+        <p class="empty-history">No conversations yet</p>
+    </div>
+
+</div>
+
+<!-- SIDEBAR FOOTER -->
+<div class="sidebar-bottom">
+
+    <button id="logout-btn" class="new-chat-btn logout-btn" type="button">
+        <svg class="action-icon" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 17l5-5-5-5M15 12H3"/>
+            <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
+        </svg>
+        <span>Sign Out</span>
+    </button>
+
+    <div class="user-profile">
+
+        <div class="avatar">A</div>
+
+        <div class="user-profile-info">
+            <h4>My Workspace</h4>
+            <p>AXION Personal Assistant</p>
+        </div>
 
     </div>
 
-    <!-- CONVERSATION SEARCH -->
-    <div class="chat-search-container" id="chat-search-container">
-        <input
-            type="text"
-            id="chat-search-input"
-            placeholder="Search conversations..."
-            autocomplete="off"
-        >
-    </div>
-
-    <!-- WORKSPACE NAVIGATION -->
-    <div class="sidebar-section">
-
-        <p class="section-title">WORKSPACE</p>
-
-        <div class="sidebar-item" id="chat-nav">
-            <span class="nav-icon">◫</span>
-            <span>Chat</span>
-        </div>
-
-        <div class="sidebar-item" id="tasks-nav">
-            <span class="nav-icon">▤</span>
-            <span>Tasks</span>
-        </div>
-
-        <div class="sidebar-item" id="memory-btn">
-            <span class="nav-icon">◈</span>
-            <span>Memory</span>
-        </div>
-
-    </div>
-
-    <!-- PERSONAL NAVIGATION -->
-    <div class="sidebar-section">
-
-        <p class="section-title">PERSONAL</p>
-
-        <div class="sidebar-item" id="profile-btn">
-            <span class="nav-icon">◎</span>
-            <span>My Profile</span>
-        </div>
-
-        <div class="sidebar-item" id="account-btn">
-            <span class="nav-icon">◉</span>
-            <span>Account</span>
-        </div>
-
-        <div class="sidebar-item" id="settings-btn">
-            <span class="nav-icon">⚙</span>
-            <span>Settings</span>
-        </div>
-
-    </div>
-
-    <!-- RECENT CONVERSATIONS -->
-    <div class="history-section">
-
-        <p class="section-title">RECENT CHATS</p>
-
-        <div id="conversation-list">
-            <p class="empty-history">No conversations yet</p>
-        </div>
-
-    </div>
-
-    <!-- SIDEBAR FOOTER -->
-    <div class="sidebar-bottom">
-
-        <button
-            id="logout-btn"
-            class="new-chat-btn logout-btn"
-            type="button"
-        >
-            <span>↪</span>
-            <span>Sign Out</span>
-        </button>
-
-        <div class="user-profile">
-
-            <div class="avatar">A</div>
-
-            <div class="user-profile-info">
-                <h4>My Workspace</h4>
-                <p>AXION Personal Assistant</p>
-            </div>
-
-        </div>
-
-    </div>
+</div>
 
 </aside>
-
-
-
-    <!-- Main Chat Area -->
+           <!-- Main Chat Area -->
     <main class="main-content">
 
         <header class="topbar">
 
             <div class="topbar-left">
-
-                <button id="mobile-menu-btn" class="mobile-menu-btn">
-                    ☰
-                </button>
-
-                <div>
+<button
+    type="button"
+    id="mobile-menu-btn"
+    class="mobile-menu-btn"
+    aria-label="Toggle sidebar"
+    title="Toggle sidebar"
+>
+    <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+    >
+        <rect x="3" y="4" width="18" height="16" rx="3"/>
+        <path d="M9 4v16"/>
+    </svg>
+</button>
+<div>
                     <h3>AXION AI Assistant</h3>
                     <p><span class="status-dot"></span> Online</p>
                 </div>
@@ -848,21 +897,13 @@
             <div class="account-section">
 
                 <h3>Share AXION</h3>
-
-                <p>
-                    Know someone who could benefit from a personal AI assistant?
-                    Share AXION with them.
-                </p>
-
-                <div class="share-link-container">
-
-                    <input
+             <div class="share-link-container">
+                       <input
                         type="text"
                         id="axion-share-link"
                         value="https://axion-ai-assistant.vercel.app"
                         readonly
                     >
-
                     <button id="copy-axion-link">
                         Copy
                     </button>
@@ -871,8 +912,7 @@
 
                 <div class="social-share-actions">
 
-
-    <!-- WHATSAPP -->
+               <!-- WHATSAPP -->
     <button type="button" data-share="whatsapp"
         title="Share on WhatsApp" aria-label="Share on WhatsApp">
 
@@ -912,12 +952,13 @@
         </svg>
     </button>
 
-</div>
-            
+          </div>
 
-            <div class="account-divider"></div>
+         </div> <!-- CLOSE ACCOUNT SECTION -->
 
-            <!-- DANGER ZONE -->
+           <div class="account-divider"></div>
+
+           <!-- DANGER ZONE -->
             <div class="account-danger-zone">
 
                 <h3>Delete account</h3>
@@ -1105,6 +1146,153 @@
 
     </div>
 </div>
+
+
+<!-- ABOUT AXION MODAL -->
+<div class="settings-overlay" id="about-overlay">
+
+    <div class="settings-modal about-modal">
+
+        <!-- HEADER -->
+        <div class="settings-header">
+            <div>
+                <h2>About AXION</h2>
+                <p>Intelligence. Beyond Boundaries.</p>
+            </div>
+
+            <button id="close-about">&times;</button>
+        </div>
+
+        <div class="settings-body">
+
+            <!-- BRAND IDENTITY -->
+            <div class="about-hero">
+
+                <div class="about-logo">✦</div>
+
+                <h1>AXION</h1>
+
+                <p class="about-tagline">
+                    Intelligence. Beyond Boundaries.
+                </p>
+
+                <span class="about-version">VERSION 1.0</span>
+
+            </div>
+
+            <div class="account-divider"></div>
+
+            <!-- OUR VISION -->
+            <div class="about-section">
+
+                <h3>Beyond an Assistant</h3>
+
+                <p>
+                    AXION is designed to be more than a place to ask questions.
+                    It is an intelligent companion built to help you think,
+                    create, organise and move forward.
+                </p>
+
+                <p>
+                    By bringing intelligent conversations, personal memory
+                    and productivity together, AXION aims to make technology
+                    feel more personal, useful and intuitive.
+                </p>
+
+            </div>
+
+            <div class="account-divider"></div>
+
+            <!-- WHAT AXION OFFERS -->
+            <div class="about-section">
+
+                <h3>Designed Around You</h3>
+
+                <div class="about-features">
+
+                    <div class="about-feature">
+                        <span>✦</span>
+                        <div>
+                            <strong>Intelligent Conversations</strong>
+                            <p>
+                                Explore ideas, solve problems and get
+                                thoughtful assistance.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="about-feature">
+                        <span>◈</span>
+                        <div>
+                            <strong>Personal Memory</strong>
+                            <p>
+                                Keep important information accessible
+                                across your interactions.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="about-feature">
+                        <span>✓</span>
+                        <div>
+                            <strong>Everyday Productivity</strong>
+                            <p>
+                                Bring tasks, organisation and focus
+                                into one workspace.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="about-feature">
+                        <span>⚙</span>
+                        <div>
+                            <strong>Your Experience, Your Way</strong>
+                            <p>
+                                Personalise your workspace to suit
+                                your preferences.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="account-divider"></div>
+
+            <!-- OUR PHILOSOPHY -->
+            <div class="about-section">
+
+                <h3>Our Philosophy</h3>
+
+                <p>
+                    Technology should empower people, not overwhelm them.
+                    AXION is built around the belief that intelligence
+                    should be accessible, adaptable and purposeful.
+                </p>
+
+            </div>
+
+            <!-- FOOTER -->
+            <div class="about-footer">
+
+                <div class="about-footer-brand">
+                    <span>✦</span>
+                    <strong>AXION</strong>
+                </div>
+
+                <p>Intelligence. Beyond Boundaries.</p>
+
+                <span>Version 1.0 · © 2026 AXION</span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
 
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 

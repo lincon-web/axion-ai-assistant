@@ -777,43 +777,59 @@ cursor: not-allowed;
 
 }
 
-/* TYPING ANIMATION */
+
+/* ==========================================
+   AXION — TYPING INDICATOR
+========================================== */
 
 .typing-dots {
-display: flex;
-gap: 5px;
-padding: 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 2px;
+    width: fit-content;
 }
 
 .typing-dots span {
-width: 7px;
-height: 7px;
-background: var(--accent);
-border-radius: 50%;
-animation: typing 1s infinite ease-in-out;
+    display: block;
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    background: var(--accent);
+    border-radius: 50%;
+    opacity: 0.35;
+    animation: axion-typing 1.2s infinite ease-in-out;
+}
+
+.typing-dots span:nth-child(1) {
+    animation-delay: 0s;
 }
 
 .typing-dots span:nth-child(2) {
-animation-delay: 0.2s;
+    animation-delay: 0.2s;
 }
 
 .typing-dots span:nth-child(3) {
-animation-delay: 0.4s;
+    animation-delay: 0.4s;
 }
 
-@keyframes typing {
-0%, 60%, 100% {
-transform: translateY(0);
-opacity: 0.4;
+@keyframes axion-typing {
+    0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.35;
+    }
+
+    30% {
+        transform: translateY(-5px);
+        opacity: 1;
+    }
 }
 
-
-30% {
-    transform: translateY(-5px);
-    opacity: 1;
-}
-
-
+@media (prefers-reduced-motion: reduce) {
+    .typing-dots span {
+        animation: none;
+        opacity: 1;
+    }
 }
 
 /* CONVERSATION HISTORY */
@@ -3609,4 +3625,490 @@ body[data-theme="light"] .message-body pre {
         flex: 1 1 calc(50% - 6px);
     }
 
+}
+
+
+
+/* SIDEBAR COLLAPSE TOGGLE */
+
+.logo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.sidebar-toggle {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-size: 22px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.sidebar-toggle:hover {
+    background: var(--hover);
+    color: var(--text);
+    border-color: var(--accent);
+}
+
+.sidebar-toggle span {
+    transition: transform 0.3s ease;
+    line-height: 1;
+}
+
+
+/* ==========================================
+   COLLAPSIBLE SIDEBAR
+========================================== */
+
+.sidebar {
+    transition: width 0.3s ease, padding 0.3s ease;
+}
+
+/* COLLAPSED STATE */
+
+.sidebar.collapsed {
+    width: 76px;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+/* BRAND */
+
+.sidebar.collapsed .logo {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.sidebar.collapsed .axion-logo {
+    width: 42px;
+    height: 42px;
+}
+
+/* TOGGLE BUTTON */
+
+.sidebar.collapsed .sidebar-toggle span {
+    transform: rotate(180deg);
+}
+
+/* HIDE TEXT ELEMENTS */
+
+.sidebar.collapsed .new-chat-btn span:last-child,
+.sidebar.collapsed .sidebar-item > span:not(.nav-icon),
+.sidebar.collapsed .section-title,
+.sidebar.collapsed .user-profile-info,
+.sidebar.collapsed .chat-search-container,
+.sidebar.collapsed .history-section {
+    display: none;
+}
+
+/* CENTER ICONS */
+
+.sidebar.collapsed .sidebar-actions,
+.sidebar.collapsed .sidebar-item,
+.sidebar.collapsed .sidebar-bottom {
+    justify-content: center;
+}
+
+.sidebar.collapsed .sidebar-actions {
+    flex-wrap: wrap;
+}
+
+.sidebar.collapsed .new-chat-btn {
+    width: 44px;
+    min-width: 44px;
+    flex: none;
+    justify-content: center;
+    padding: 0;
+}
+
+.sidebar.collapsed .sidebar-item {
+    justify-content: center;
+    padding: 10px 0;
+}
+
+.sidebar.collapsed .sidebar-item .nav-icon {
+    margin: 0;
+    font-size: 17px;
+}
+
+.sidebar.collapsed .search-toggle-btn {
+    width: 44px;
+}
+
+.sidebar.collapsed .user-profile {
+    justify-content: center;
+}
+
+.sidebar.collapsed .logout-btn {
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+}
+
+.sidebar.collapsed .logout-btn span:last-child {
+    display: none;
+}
+
+/* DESKTOP SIDEBAR TOGGLE */
+
+@media (min-width: 769px) {
+    .mobile-menu-btn {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .mobile-menu-btn:hover {
+        color: var(--accent);
+        background: var(--accent-soft);
+        border-color: var(--accent);
+    }
+}
+
+
+/* ==========================================
+   SIDEBAR SVG ICON SYSTEM
+========================================== */
+
+/* Navigation icons */
+.sidebar-item .nav-icon {
+    width: 19px;
+    height: 19px;
+    min-width: 19px;
+    flex-shrink: 0;
+    display: block;
+    color: currentColor;
+    stroke: currentColor;
+    fill: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+/* Slight hover feedback */
+.sidebar-item:hover .nav-icon {
+    transform: translateY(-1px);
+}
+
+.sidebar-item.active .nav-icon {
+    color: var(--accent);
+}
+
+/* New Chat and Sign Out icons */
+.new-chat-btn .action-icon,
+.logout-btn .action-icon {
+    width: 19px;
+    height: 19px;
+    min-width: 19px;
+    flex-shrink: 0;
+    display: block;
+    stroke: currentColor;
+    fill: none;
+}
+
+/* Search icon */
+.search-toggle-btn .action-icon {
+    width: 20px;
+    height: 20px;
+    display: block;
+    stroke: currentColor;
+    fill: none;
+}
+
+/* Keep collapsed sidebar icons centred */
+.sidebar.collapsed .sidebar-item {
+    justify-content: center;
+    gap: 0;
+}
+
+.sidebar.collapsed .sidebar-item .nav-icon {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+}
+
+.sidebar.collapsed .new-chat-btn,
+.sidebar.collapsed .logout-btn {
+    justify-content: center;
+    gap: 0;
+}
+
+.sidebar.collapsed .new-chat-btn .action-icon,
+.sidebar.collapsed .logout-btn .action-icon {
+    width: 20px;
+    height: 20px;
+}
+
+
+/* ==========================================
+   AXION TYPING INDICATOR
+========================================== */
+
+.typing-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 15px;
+    width: fit-content;
+    min-width: 62px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.typing-dots span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.4;
+    animation: axion-dot-pulse 1.2s infinite ease-in-out;
+}
+
+.typing-dots span:nth-child(1) {
+    animation-delay: 0s;
+}
+
+.typing-dots span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.typing-dots span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes axion-dot-pulse {
+    0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.35;
+    }
+
+    30% {
+        transform: translateY(-5px);
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .typing-dots span {
+        animation: none;
+        opacity: 1;
+    }
+}
+
+
+/* ==========================================
+   ABOUT AXION — PREMIUM PRODUCT DESIGN
+========================================== */
+
+.about-modal {
+    width: min(620px, calc(100% - 32px));
+    max-width: 620px;
+}
+
+/* HERO */
+
+.about-hero {
+    text-align: center;
+    padding: 28px 15px 32px;
+}
+
+.about-logo {
+    width: 66px;
+    height: 66px;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    background: var(--accent);
+    color: white;
+    font-size: 35px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+}
+
+.about-hero h1 {
+    font-size: 30px;
+    font-weight: 750;
+    letter-spacing: 5px;
+    color: var(--text);
+    margin: 0;
+}
+
+.about-tagline {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin: 9px 0 16px;
+}
+
+.about-version {
+    display: inline-block;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text-secondary);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+/* SECTIONS */
+
+.about-section {
+    padding: 20px 4px;
+}
+
+.about-section h3 {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 14px;
+}
+
+.about-section > p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 0 0 12px;
+}
+
+/* FEATURES */
+
+.about-features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.about-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    transition: border-color 0.2s ease,
+                transform 0.2s ease;
+}
+
+.about-feature:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.about-feature > span {
+    color: var(--accent);
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.about-feature strong {
+    display: block;
+    color: var(--text);
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.about-feature p {
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* FOOTER */
+
+.about-footer {
+    text-align: center;
+    padding: 25px 10px 10px;
+    margin-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.about-footer-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--text);
+    font-size: 16px;
+    letter-spacing: 2px;
+}
+
+.about-footer-brand span {
+    color: var(--accent);
+    font-size: 20px;
+}
+
+.about-footer p {
+    color: var(--text-secondary);
+    font-size: 12px;
+    margin: 9px 0;
+}
+
+.about-footer > span {
+    color: var(--text-secondary);
+    font-size: 10px;
+}
+
+/* MOBILE */
+
+@media (max-width: 520px) {
+    .about-features {
+        grid-template-columns: 1fr;
+    }
+
+    .about-hero {
+        padding: 20px 10px 25px;
+    }
+
+    .about-hero h1 {
+        font-size: 26px;
+    }
+}
+
+/* ABOUT AXION — INDEPENDENT SCROLLING */
+
+#about-overlay .about-modal {
+    min-height: 0;
+}
+
+#about-overlay .settings-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+}
+
+/* Smooth scrollbar */
+#about-overlay .settings-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+#about-overlay .settings-body::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 10px;
+}
+
+#about-overlay .settings-body::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
 }

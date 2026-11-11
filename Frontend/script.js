@@ -1465,7 +1465,7 @@ function loadSettings() {
     compactToggle.checked = settings.compactMode || false;
 
     selectedColor = settings.color || "cyan";
-    selectedTheme = settings.theme || "dark";
+    selectedTheme = settings.theme || "light";
 
     applySettings();
 }
@@ -2767,19 +2767,49 @@ if (!confirmed) return;
 });
 
 
+// ==========================================
 // ABOUT AXION
+// ==========================================
 
-document.getElementById("about-void").addEventListener("click", () => {
+const aboutBtn = document.getElementById("about-void");
+const aboutOverlay = document.getElementById("about-overlay");
+const closeAboutBtn = document.getElementById("close-about");
 
-    axionToast(
-    "Version 1.0 | Intelligence. Beyond Boundaries. Built with Python, FastAPI, JavaScript and Groq AI.",
-    "info",
-    "About AXION"
-);
+aboutBtn?.addEventListener("click", () => {
 
     chatDropdown.classList.remove("active");
 
+    aboutOverlay.classList.add("active");
+
 });
+
+closeAboutBtn?.addEventListener("click", () => {
+
+    aboutOverlay.classList.remove("active");
+
+});
+
+// Close when clicking outside the modal
+aboutOverlay?.addEventListener("click", (event) => {
+
+    if (event.target === aboutOverlay) {
+        aboutOverlay.classList.remove("active");
+    }
+
+});
+
+// Close with Escape key
+document.addEventListener("keydown", (event) => {
+
+    if (
+        event.key === "Escape" &&
+        aboutOverlay?.classList.contains("active")
+    ) {
+        aboutOverlay.classList.remove("active");
+    }
+
+});
+
 
 
 // ===============================
@@ -3472,6 +3502,92 @@ logoutBtn?.addEventListener("click", async () => {
 
     if (isRegistering) authToggleBtn.click();
 
-    console.log("User successfully signed out.");
+    axionToast(
+    "You have successfully signed out of your AXION account.",
+    "success",
+    "Signed Out"
+);
 
 });
+
+
+
+// ==========================================
+// SIDEBAR TOGGLE
+// ==========================================
+
+const sidebar = document.querySelector(".sidebar");
+const sidebarToggle = document.getElementById("mobile-menu-btn");
+
+const SIDEBAR_STORAGE_KEY = getAccountStorageKey("axion_sidebar_collapsed");
+
+function isMobileSidebar() {
+    return window.innerWidth <= 768;
+}
+
+// Restore desktop preference — collapsed by default
+const savedSidebarPreference = localStorage.getItem(SIDEBAR_STORAGE_KEY);
+
+if (!isMobileSidebar()) {
+    if (
+        savedSidebarPreference === null ||
+        savedSidebarPreference === "true"
+    ) {
+        sidebar.classList.add("collapsed");
+    }
+}
+
+// Update toggle icon
+function updateSidebarToggle() {
+
+    if (isMobileSidebar()) {
+        sidebarToggle.innerHTML = `
+            <svg width="22" height="22" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round">
+                <path d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+        `;
+        return;
+    }
+
+    sidebarToggle.innerHTML = `
+        <svg width="22" height="22" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="3"/>
+            <path d="M9 4v16"/>
+            ${sidebar.classList.contains("collapsed")
+                ? '<path d="m14 9 3 3-3 3"/>'
+                : '<path d="m17 9-3 3 3 3"/>'}
+        </svg>
+    `;
+}
+
+updateSidebarToggle();
+
+// Handle sidebar toggle
+sidebarToggle.addEventListener("click", () => {
+
+    if (isMobileSidebar()) {
+
+        // Keep existing mobile menu behaviour
+        sidebar.classList.toggle("active");
+
+    } else {
+
+        // Desktop collapse
+        const isCollapsed = sidebar.classList.toggle("collapsed");
+
+        localStorage.setItem(
+            SIDEBAR_STORAGE_KEY,
+            isCollapsed
+        );
+
+    }
+
+    updateSidebarToggle();
+});
+
+// Update icon when screen size changes
+window.addEventListener("resize", updateSidebarToggle);
