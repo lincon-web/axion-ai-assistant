@@ -4112,3 +4112,41 @@ body[data-theme="light"] .message-body pre {
 #about-overlay .settings-body::-webkit-scrollbar-thumb:hover {
     background: var(--accent);
 }
+
+
+/* ==========================================
+   PROFILE & ACCOUNT — DESKTOP SCROLL FIX
+========================================== */
+
+/* Profile modal */
+#profile-overlay .settings-modal,
+#account-overlay .settings-modal {
+    min-height: 0;
+}
+
+/* Independent content scrolling */
+#profile-overlay .settings-body,
+#account-overlay .settings-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+}
+
+/* Profile and Account scrollbars */
+#profile-overlay .settings-body::-webkit-scrollbar,
+#account-overlay .settings-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+#profile-overlay .settings-body::-webkit-scrollbar-thumb,
+#account-overlay .settings-body::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 10px;
+}
+
+#profile-overlay .settings-body::-webkit-scrollbar-thumb:hover,
+#account-overlay .settings-body::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}
