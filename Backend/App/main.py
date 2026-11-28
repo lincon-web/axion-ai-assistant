@@ -186,6 +186,11 @@ class LoginRequest(BaseModel):
 class DeleteAccountRequest(BaseModel):
     password: str = Field(min_length=8, max_length=128)   
 
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(min_length=8, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
 # ==========================================
 # AXION PERSONALITY
 # ==========================================
@@ -572,6 +577,56 @@ def delete_account(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Account deletion failed. Please try again."
+        )
+
+
+    # ==========================================
+# CHANGE ACCOUNT PASSWORD
+# ==========================================
+
+@app.put("/auth/change-password")
+def change_password(
+    request: ChangePasswordRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    # Verify current password
+    if not verify_password(
+        request.current_password,
+        current_user.password_hash
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Your current password is incorrect."
+        )
+
+    # Prevent reusing the current password
+    if verify_password(
+        request.new_password,
+        current_user.password_hash
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Your new password must be different from your current password."
+        )
+
+    try:
+        current_user.password_hash = hash_password(
+            request.new_password
+        )
+
+        db.commit()
+
+        return {
+            "message": "Your AXION password has been updated successfully."
+        }
+
+    except SQLAlchemyError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to update your password. Please try again."
         )
 
 # ==========================================
