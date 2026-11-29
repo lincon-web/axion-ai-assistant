@@ -8,3 +8,11 @@ __pycache__/
 
 *.db
 *.sqlite3
+
+# React frontend
+node_modules/
+dist/
+dist-ssr/
+.vite/
+# Local backup archives
+Backend.zip
